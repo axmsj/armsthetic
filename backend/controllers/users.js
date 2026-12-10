@@ -19,14 +19,17 @@ usersRouter.post('/', async (req, res) => {
   if (
     typeof username !== 'string' ||
     username.trim().length < 3 ||
-    username.length > 30
+    username.trim().length > 30
   ) {
     return res.status(400).json({
       error: 'Username must be between 3 and 30 characters long',
     })
   }
 
-  if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (
+    typeof email !== 'string' ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim().toLowerCase())
+  ) {
     return res.status(400).json({
       error: 'Please enter a valid email address',
     })
@@ -38,12 +41,15 @@ usersRouter.post('/', async (req, res) => {
     })
   }
 
+  const normalizedUsername = username.trim().toLowerCase()
+  const normalizedEmail = email.trim().toLowerCase()
+
   const saltRounds = 10
   const passwordHash = await bcrypt.hash(password, saltRounds)
 
   const user = new User({
-    username,
-    email,
+    username: normalizedUsername,
+    email: normalizedEmail,
     passwordHash,
     role,
   })
