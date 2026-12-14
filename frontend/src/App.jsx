@@ -15,7 +15,7 @@ const App = () => {
         console.log(err)
         setMessage('Failed to connect to backend')
       })
-  })
+  }, [])
 
   return (
     <div>
